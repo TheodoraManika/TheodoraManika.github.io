@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Theodora Manika — AI & Robotics Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --magenta: #7a004b;
+      --magenta-bright: #b5006e;
+      --magenta-glow: #ff0090;
+      --magenta-dim: #3d0026;
+      --magenta-ultra-dim: #1a0011;
+      --off-white: #f5f0f3;
+      --light-pink: #fce8f3;
+      --mid: #c99ab9;
+      --dark: #0d000a;
+      --darker: #060004;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--darker);
+      color: var(--off-white);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--magenta-glow);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: screen;
+      transition: transform 0.1s ease;
+      box-shadow: 0 0 18px var(--magenta-glow), 0 0 40px var(--magenta-bright);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,0,144,0.4);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.18s ease, width 0.2s, height 0.2s;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 1; opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 24px 48px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(6,0,4,0.95), transparent);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 18px;
+      letter-spacing: -0.5px;
+      color: var(--off-white);
+    }
+    .nav-logo span { color: var(--magenta-glow); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      color: var(--mid); text-decoration: none;
+      font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--magenta-glow); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative; overflow: hidden;
+    }
+
+    /* animated grid bg */
+    .grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(122,0,75,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(122,0,75,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridShift 20s linear infinite;
+    }
+    @keyframes gridShift {
+      0% { transform: translate(0,0); }
+      100% { transform: translate(60px, 60px); }
+    }
+
+    /* glow orbs */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none;
+    }
+    .orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(122,0,75,0.35) 0%, transparent 70%);
+      top: -100px; right: -50px;
+      animation: orbFloat1 8s ease-in-out infinite;
+    }
+    .orb-2 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(181,0,110,0.2) 0%, transparent 70%);
+      bottom: 0; left: 30%;
+      animation: orbFloat2 11s ease-in-out infinite;
+    }
+    @keyframes orbFloat1 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(-30px, 40px) scale(1.05); }
+    }
+    @keyframes orbFloat2 {
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.08); }
+    }
+
+    .hero-tag {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--magenta-glow);
+      margin-bottom: 20px;
+      position: relative; z-index: 2;
+      animation: fadeUp 0.8s 0.2s both;
+    }
+    .hero-tag::before {
+      content: '▶ ';
+      opacity: 0.6;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(52px, 8vw, 110px);
+      line-height: 0.95;
+      letter-spacing: -3px;
+      position: relative; z-index: 2;
+      animation: fadeUp 0.8s 0.3s both;
+    }
+    h1 .line2 { color: var(--magenta-bright); }
+    h1 .outline {
+      -webkit-text-stroke: 1.5px var(--magenta-bright);
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 14px; color: var(--mid);
+      max-width: 480px; line-height: 1.8;
+      position: relative; z-index: 2;
+      animation: fadeUp 0.8s 0.5s both;
+    }
+
+    .hero-cta {
+      margin-top: 48px;
+      display: flex; gap: 16px; flex-wrap: wrap;
+      position: relative; z-index: 2;
+      animation: fadeUp 0.8s 0.6s both;
+    }
+    .btn-primary {
+      padding: 14px 32px;
+      background: var(--magenta);
+      border: 1px solid var(--magenta-bright);
+      color: var(--off-white);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-primary:hover {
+      background: var(--magenta-bright);
+      box-shadow: 0 0 30px rgba(181,0,110,0.5);
+    }
+    .btn-ghost {
+      padding: 14px 32px;
+      background: transparent;
+      border: 1px solid rgba(122,0,75,0.5);
+      color: var(--mid);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-ghost:hover { border-color: var(--magenta-glow); color: var(--off-white); }
+
+    /* scrolling text ticker */
+    .ticker-wrap {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      overflow: hidden; padding: 16px 0;
+      border-top: 1px solid rgba(122,0,75,0.2);
+      background: rgba(6,0,4,0.6);
+      z-index: 2;
+    }
+    .ticker-inner {
+      display: flex; gap: 0;
+      animation: ticker 22s linear infinite;
+      white-space: nowrap;
+    }
+    .ticker-item {
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--magenta-bright); padding: 0 32px;
+    }
+    .ticker-sep { color: rgba(122,0,75,0.4); }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 100px 48px; position: relative; }
+
+    .section-label {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--magenta-bright); margin-bottom: 16px;
+    }
+    .section-label::before { content: '── '; opacity: 0.5; }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: clamp(36px, 5vw, 64px);
+      line-height: 1; letter-spacing: -2px;
+      margin-bottom: 48px;
+    }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dark); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+      max-width: 1100px;
+    }
+    .about-text p {
+      color: var(--mid); line-height: 1.9; font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .about-text p strong { color: var(--off-white); }
+
+    .stat-row {
+      display: flex; gap: 40px; margin-top: 40px;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 44px; font-weight: 800;
+      color: var(--magenta-glow);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px; color: var(--mid); letter-spacing: 0.1em; text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Terminal widget */
+    .terminal {
+      background: rgba(122,0,75,0.06);
+      border: 1px solid rgba(122,0,75,0.25);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .terminal-header {
+      background: rgba(122,0,75,0.15);
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #28c840; }
+    .terminal-title { font-size: 11px; color: var(--mid); margin-left: 8px; }
+    .terminal-body { padding: 24px; }
+    .terminal-line {
+      font-size: 13px; line-height: 2.2; color: var(--mid);
+    }
+    .terminal-line .prompt { color: var(--magenta-glow); }
+    .terminal-line .cmd { color: var(--off-white); }
+    .terminal-line .out { color: rgba(199,154,185,0.7); padding-left: 16px; display: block; }
+    .terminal-line .key { color: var(--magenta-bright); }
+    .blink { animation: blink 1.2s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── SKILLS ── */
+    #skills { background: var(--darker); }
+    .skills-container { max-width: 1100px; }
+
+    .skill-domain {
+      margin-bottom: 60px;
+    }
+    .domain-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--magenta-glow);
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .domain-title::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, rgba(122,0,75,0.4), transparent);
+    }
+
+    .skill-chips {
+      display: flex; flex-wrap: wrap; gap: 12px;
+    }
+    .chip {
+      padding: 10px 20px;
+      border: 1px solid rgba(122,0,75,0.3);
+      font-size: 12px; color: var(--mid);
+      letter-spacing: 0.08em;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+      background: rgba(122,0,75,0.04);
+    }
+    .chip::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(122,0,75,0.15), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .chip:hover {
+      border-color: var(--magenta-glow);
+      color: var(--off-white);
+      box-shadow: 0 0 20px rgba(181,0,110,0.2);
+      transform: translateY(-2px);
+    }
+    .chip:hover::before { opacity: 1; }
+    .chip-icon { color: var(--magenta-bright); margin-right: 6px; }
+
+    /* ── INTERESTS ── */
+    #interests { background: var(--dark); }
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      max-width: 1100px;
+    }
+    .interest-card {
+      background: rgba(122,0,75,0.05);
+      border: 1px solid rgba(122,0,75,0.15);
+      padding: 40px 32px;
+      position: relative; overflow: hidden;
+      transition: all 0.4s;
+    }
+    .interest-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--magenta), transparent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .interest-card:hover { background: rgba(122,0,75,0.12); }
+    .interest-card:hover::before { transform: scaleX(1); }
+    .interest-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 64px; font-weight: 800;
+      color: rgba(122,0,75,0.15);
+      line-height: 1; margin-bottom: 16px;
+      position: absolute; top: 20px; right: 24px;
+    }
+    .interest-icon {
+      font-size: 32px; margin-bottom: 16px; display: block;
+    }
+    .interest-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px; font-weight: 700;
+      color: var(--off-white); margin-bottom: 12px;
+    }
+    .interest-desc {
+      font-size: 13px; color: var(--mid); line-height: 1.8;
+    }
+
+    /* ── CONNECT ── */
+    #connect {
+      background: var(--darker);
+      text-align: center;
+    }
+    .connect-inner { max-width: 700px; margin: 0 auto; }
+    .connect-inner h2 { font-size: clamp(40px, 6vw, 80px); }
+    .connect-inner p {
+      color: var(--mid); font-size: 14px; line-height: 1.8;
+      margin-bottom: 48px;
+    }
+
+    .social-links {
+      display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    }
+    .social-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 28px;
+      border: 1px solid rgba(122,0,75,0.35);
+      color: var(--mid); text-decoration: none;
+      font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+      transition: all 0.3s;
+    }
+    .social-btn:hover {
+      border-color: var(--magenta-glow);
+      color: var(--off-white);
+      background: rgba(122,0,75,0.12);
+      box-shadow: 0 0 24px rgba(181,0,110,0.2);
+    }
+    .social-icon { font-size: 16px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid rgba(122,0,75,0.15);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--darker);
+      font-size: 11px; color: rgba(199,154,185,0.4);
+      letter-spacing: 0.1em;
+    }
+    footer a { color: rgba(199,154,185,0.5); text-decoration: none; }
+    footer a:hover { color: var(--magenta-glow); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      #hero { padding: 100px 24px 80px; }
+      section { padding: 80px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .interests-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+
+    /* ── SCANLINE EFFECT ON HOVER ── */
+    .interest-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ── GLITCH TEXT ── */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      font-family: inherit; font-weight: inherit; font-size: inherit;
+      color: inherit; letter-spacing: inherit;
+    }
+    .glitch::before {
+      color: var(--magenta-glow);
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+      animation: glitch1 4s infinite;
+    }
+    .glitch::after {
+      color: #00ffcc;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+      animation: glitch2 4s infinite;
+    }
+    @keyframes glitch1 {
+      0%,90%,100% { transform: translate(0); }
+      92% { transform: translate(-3px, 2px); }
+      94% { transform: translate(3px, -2px); }
+      96% { transform: translate(-2px, 0); }
+    }
+    @keyframes glitch2 {
+      0%,90%,100% { transform: translate(0); }
+      93% { transform: translate(3px, 2px); }
+      95% { transform: translate(-2px, -2px); }
+      97% { transform: translate(2px, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">T<span>.</span>MANIKA</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#interests">Focus</a></li>
+      <li><a href="#connect">Connect</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="grid-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="hero-tag">Computer Science · AI · Robotics · Greece</div>
+
+    <h1>
+      <div>THEODORA</div>
+      <div class="line2">MANIKA</div>
+      <div class="outline">ENGINEER</div>
+    </h1>
+
+    <p class="hero-sub">
+      Building intelligent systems at the intersection of<br/>
+      <strong style="color:var(--off-white)">artificial intelligence</strong> and 
+      <strong style="color:var(--off-white)">autonomous robotics</strong> — 
+      where machines learn to perceive, decide, and act.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#connect" class="btn-primary">Get in Touch</a>
+      <a href="https://github.com/TheodoraManika" target="_blank" class="btn-ghost">View GitHub</a>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker-inner">
+        <span class="ticker-item">Machine Learning</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Computer Vision</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Autonomous Systems</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Neural Networks</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Robotics</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Deep Learning</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Python</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">TensorFlow</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">PyTorch</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Raspberry Pi</span><span class="ticker-sep">✦</span>
+        <!-- duplicate for seamless loop -->
+        <span class="ticker-item">Machine Learning</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Computer Vision</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Autonomous Systems</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Neural Networks</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Robotics</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Deep Learning</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Python</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">TensorFlow</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">PyTorch</span><span class="ticker-sep">✦</span>
+        <span class="ticker-item">Raspberry Pi</span><span class="ticker-sep">✦</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <div class="section-label">About Me</div>
+        <h2>Pushing the<br/><span style="color:var(--magenta-bright)">Boundaries</span></h2>
+        <p>
+          I'm a <strong>Computer Science undergraduate</strong> from Greece with an obsession for building things that think and move. My world lives at the crossroads of software engineering, machine learning, and physical computing.
+        </p>
+        <p>
+          I believe the most exciting frontier is where <strong>AI meets embodied systems</strong> — robots that perceive their environment with computer vision, reason through neural networks, and act in the physical world.
+        </p>
+        <p>
+          When I'm not writing code, I'm probably reading research papers on reinforcement learning or figuring out how to make a Raspberry Pi do something it shouldn't.
+        </p>
+        <div class="stat-row">
+          <div class="stat-item">
+            <div class="stat-num">13+</div>
+            <div class="stat-label">Repositories</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">AI</div>
+            <div class="stat-label">Primary Focus</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">🇬🇷</div>
+            <div class="stat-label">Based in Greece</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="terminal reveal">
+        <div class="terminal-header">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="terminal-title">theodora@portfolio ~ </span>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line">
+            <span class="prompt">❯ </span><span class="cmd">whoami</span>
+            <span class="out">Theodora Manika · CS Student · AI Engineer</span>
+          </div>
+          <div class="terminal-line">
+            <span class="prompt">❯ </span><span class="cmd">cat interests.txt</span>
+            <span class="out"><span class="key">▸</span> Artificial Intelligence</span>
+            <span class="out"><span class="key">▸</span> Autonomous Robotics</span>
+            <span class="out"><span class="key">▸</span> Computer Vision</span>
+            <span class="out"><span class="key">▸</span> Embedded Systems</span>
+          </div>
+          <div class="terminal-line">
+            <span class="prompt">❯ </span><span class="cmd">python3 mind.py</span>
+            <span class="out">Loading neural pathways... <span style="color:var(--magenta-glow)">✓</span></span>
+            <span class="out">Calibrating sensors... <span style="color:var(--magenta-glow)">✓</span></span>
+            <span class="out">Ready to build the future.</span>
+          </div>
+          <div class="terminal-line">
+            <span class="prompt">❯ </span><span class="blink">_</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="skills-container reveal">
+      <div class="section-label">Tech Stack</div>
+      <h2>What I<br/><span style="color:var(--magenta-bright)">Work With</span></h2>
+
+      <div class="skill-domain">
+        <div class="domain-title">AI & Machine Learning</div>
+        <div class="skill-chips">
+          <div class="chip"><span class="chip-icon">◈</span>TensorFlow</div>
+          <div class="chip"><span class="chip-icon">◈</span>PyTorch</div>
+          <div class="chip"><span class="chip-icon">◈</span>Scikit-learn</div>
+          <div class="chip"><span class="chip-icon">◈</span>Keras</div>
+          <div class="chip"><span class="chip-icon">◈</span>OpenCV</div>
+          <div class="chip"><span class="chip-icon">◈</span>NumPy</div>
+          <div class="chip"><span class="chip-icon">◈</span>Pandas</div>
+          <div class="chip"><span class="chip-icon">◈</span>Matplotlib</div>
+        </div>
+      </div>
+
+      <div class="skill-domain">
+        <div class="domain-title">Programming Languages</div>
+        <div class="skill-chips">
+          <div class="chip"><span class="chip-icon">◇</span>Python</div>
+          <div class="chip"><span class="chip-icon">◇</span>C++</div>
+          <div class="chip"><span class="chip-icon">◇</span>C</div>
+          <div class="chip"><span class="chip-icon">◇</span>Java</div>
+          <div class="chip"><span class="chip-icon">◇</span>JavaScript</div>
+          <div class="chip"><span class="chip-icon">◇</span>LaTeX</div>
+          <div class="chip"><span class="chip-icon">◇</span>MySQL</div>
+          <div class="chip"><span class="chip-icon">◇</span>HTML/CSS</div>
+        </div>
+      </div>
+
+      <div class="skill-domain">
+        <div class="domain-title">Hardware & Tools</div>
+        <div class="skill-chips">
+          <div class="chip"><span class="chip-icon">◉</span>Raspberry Pi</div>
+          <div class="chip"><span class="chip-icon">◉</span>Jupyter</div>
+          <div class="chip"><span class="chip-icon">◉</span>React</div>
+          <div class="chip"><span class="chip-icon">◉</span>MongoDB</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERESTS / FOCUS AREAS -->
+  <section id="interests">
+    <div class="reveal">
+      <div class="section-label">Focus Areas</div>
+      <h2>Where I<br/><span style="color:var(--magenta-bright)">Operate</span></h2>
+    </div>
+
+    <div class="interests-grid reveal">
+      <div class="interest-card">
+        <div class="interest-num">01</div>
+        <span class="interest-icon">🧠</span>
+        <div class="interest-title">Deep Learning</div>
+        <p class="interest-desc">
+          Designing and training neural architectures that extract meaning from raw data. From CNNs for visual recognition to transformers for sequence modeling.
+        </p>
+      </div>
+      <div class="interest-card">
+        <div class="interest-num">02</div>
+        <span class="interest-icon">👁️</span>
+        <div class="interest-title">Computer Vision</div>
+        <p class="interest-desc">
+          Teaching machines to see and interpret the visual world — object detection, semantic segmentation, real-time scene understanding with OpenCV and PyTorch.
+        </p>
+      </div>
+      <div class="interest-card">
+        <div class="interest-num">03</div>
+        <span class="interest-icon">🤖</span>
+        <div class="interest-title">Autonomous Robotics</div>
+        <p class="interest-desc">
+          Building embodied AI systems that sense, plan, and act. Bridging the gap between algorithms and physical hardware using embedded platforms.
+        </p>
+      </div>
+      <div class="interest-card">
+        <div class="interest-num">04</div>
+        <span class="interest-icon">⚙️</span>
+        <div class="interest-title">Embedded Systems</div>
+        <p class="interest-desc">
+          Programming at the hardware level with Raspberry Pi and microcontrollers. Bringing intelligent behavior to resource-constrained physical devices.
+        </p>
+      </div>
+      <div class="interest-card">
+        <div class="interest-num">05</div>
+        <span class="interest-icon">📊</span>
+        <div class="interest-title">Data Science</div>
+        <p class="interest-desc">
+          Extracting insight from complex datasets using statistical methods, visualization, and predictive modeling to drive data-informed decisions.
+        </p>
+      </div>
+      <div class="interest-card">
+        <div class="interest-num">06</div>
+        <span class="interest-icon">🔬</span>
+        <div class="interest-title">Research</div>
+        <p class="interest-desc">
+          Staying at the frontier of AI and robotics research. Translating cutting-edge papers into working prototypes and real-world applications.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONNECT -->
+  <section id="connect">
+    <div class="connect-inner reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="glitch" data-text="Let's Build">Let's<br/><span style="color:var(--magenta-bright)">Connect</span></h2>
+      <p>
+        Whether it's a research collaboration, a robotics challenge,<br/>
+        or just a conversation about AI — I'm always interested.
+      </p>
+
+      <div class="social-links">
+        <a href="https://linkedin.com/in/theodora-manika" target="_blank" class="social-btn">
+          <span class="social-icon">in</span> LinkedIn
+        </a>
+        <a href="https://github.com/TheodoraManika" target="_blank" class="social-btn">
+          <span class="social-icon">⌥</span> GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 Theodora Manika</span>
+    <span>BUILT WITH CODE & CURIOSITY</span>
+    <span><a href="https://github.com/TheodoraManika" target="_blank">@TheodoraManika</a></span>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.transform = `translate(${mx - 6}px, ${my - 6}px)`;
+    });
+
+    function animateRing() {
+      rx += (mx - rx - 18) * 0.12;
+      ry += (my - ry - 18) * 0.12;
+      ring.style.transform = `translate(${rx}px, ${ry}px)`;
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button, .chip, .interest-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.transform += ' scale(2)';
+        ring.style.width = '60px'; ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', () => {
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
